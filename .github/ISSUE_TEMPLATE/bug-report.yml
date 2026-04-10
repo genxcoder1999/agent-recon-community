@@ -1,0 +1,105 @@
+name: Bug Report
+description: Report a bug in Agent Recon
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting a bug. Please fill out the fields below so we can reproduce and fix the issue."
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear description of what the bug is
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce this?
+      placeholder: |
+        1. Start the server with...
+        2. Open the dashboard...
+        3. Click on...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happened?
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - macOS (Intel)
+        - macOS (Apple Silicon)
+        - Linux
+        - WSL2
+    validations:
+      required: true
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: Installation Method
+      options:
+        - npm (global)
+        - npm (local)
+        - From source
+        - Homebrew
+        - Scoop
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js Version
+      description: "Run `node --version`"
+      placeholder: "v18.x.x"
+    validations:
+      required: true
+  - type: input
+    id: agent-recon-version
+    attributes:
+      label: Agent Recon Version
+      description: "Check Settings tab or run `npm list agent-recon`"
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: license-tier
+    attributes:
+      label: License Tier (optional)
+      description: Professional tier issues receive priority triage
+      options:
+        - Community (free)
+        - Personal
+        - Professional
+    validations:
+      required: false
+  - type: input
+    id: install-id
+    attributes:
+      label: Install ID (optional)
+      description: "Found in Settings tab. Sharing this helps us diagnose faster via telemetry correlation."
+      placeholder: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Screenshots
+      description: Paste relevant server logs, browser console output, or screenshots
+    validations:
+      required: false

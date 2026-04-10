@@ -1,0 +1,241 @@
+Agent Recon™ — Commercial License
+
+Copyright 2026 PNW Great Loop LLC. All rights reserved.
+
+Agent Recon™ is an independent product and is not affiliated with, endorsed by,
+or sponsored by Anthropic PBC. Claude, Claude Code, and the Anthropic name and
+logo are trademarks of Anthropic PBC. Agent Recon™ is a trademark of PNW Great
+Loop LLC.
+
+=============================================================================
+COMMERCIAL LICENSE AGREEMENT
+=============================================================================
+
+This Commercial License Agreement ("Agreement") governs the use of the
+proprietary components of Agent Recon™ software ("Proprietary Software")
+developed and owned by PNW Great Loop LLC ("Licensor").
+
+By using, installing, or accessing the Proprietary Software, you ("Licensee")
+agree to be bound by the terms of this Agreement. If you do not agree, you
+may not use, install, or access the Proprietary Software.
+
+=============================================================================
+1. COVERED COMPONENTS
+=============================================================================
+
+This license applies to the following files, directories, and their contents:
+
+  LLM Analysis Pipelines:
+    - server/security-llm.js        LLM security chain analysis
+    - server/insights-llm.js        LLM session insight analysis
+    - server/environment-llm.js     LLM environment recommendations
+    - server/prompt-analysis-llm.js LLM prompt quality analysis
+    - server/session-history-llm.js LLM session history narratives
+
+  Infrastructure:
+    - server/telemetry.js           Telemetry system
+    - server/archiver.js            Encrypted archive management
+    - server/process-monitor.js     Process observability
+    - server/otel-exporter.js       OTLP export
+    - server/tls-setup.js           TLS certificate management
+
+  Installer:
+    - installer/                    All files in the installer directory
+
+  Azure Telemetry Infrastructure:
+    - azure/                        All files in the azure directory
+
+  Future Additions:
+    - Any files added to this repository bearing the header
+      "Licensed under LICENSE-COMMERCIAL" or "Agent Recon™ Commercial License"
+
+All other files in this repository are licensed under the Apache License,
+Version 2.0 (see LICENSE) or the MIT License (see individual file headers).
+
+=============================================================================
+2. LICENSE TIERS
+=============================================================================
+
+The Proprietary Software is available under three license tiers. Feature
+access is identical for Personal and Professional tiers; the distinction is
+legal terms governing the context of use.
+
+  COMMUNITY TIER (Free)
+    - Proprietary components are included in the distribution but operate
+      in a limited mode:
+      - LLM-powered analysis features are disabled (security chains,
+        insights, prompt coaching, hallucination scoring, environment
+        recommendations, session history narratives)
+      - Data retention limited to 7 days
+      - OTEL export, encrypted archives, and TLS are disabled
+      - Multi-environment support is disabled
+    - The Licensee may use the Community tier for personal, non-commercial
+      development purposes without a license key.
+    - The Community tier may not be redistributed as part of a commercial
+      product or service.
+
+  PERSONAL TIER ($9.99/month or $84/year)
+    - Full access to all Proprietary Software features.
+    - Must be purchased with the Licensee's personal funds.
+    - May NOT be reimbursed by or purchased through an employer, client,
+      or other business entity.
+    - Licensed to a single individual for personal development use.
+
+  PROFESSIONAL TIER ($29/month or $279/year)
+    - Full access to all Proprietary Software features.
+    - Required when:
+      (a) Use occurs in an employment or contractor context, OR
+      (b) Purchase is made by or reimbursed by an employer, client, or
+          other business entity, OR
+      (c) Use supports revenue-generating commercial activities.
+    - Licensed to a single individual.
+    - Includes invoice billing and priority support.
+
+=============================================================================
+3. LICENSE KEY
+=============================================================================
+
+Personal and Professional tier access requires a valid license key obtained
+through the authorized Agent Recon™ storefront. License keys are:
+  - Bound to a single Licensee
+  - Validated periodically via the Licensor's API
+  - Cached locally for offline operation
+  - Non-transferable without written consent from the Licensor
+
+Complimentary license keys may be issued at the Licensor's discretion for
+beta testing, community contributions, or promotional purposes. Such keys
+are functionally identical to purchased keys.
+
+=============================================================================
+4. RESTRICTIONS
+=============================================================================
+
+The Licensee SHALL NOT:
+
+  (a) Copy, redistribute, sublicense, sell, lease, or otherwise transfer
+      the Proprietary Software or any portion thereof to any third party,
+      except as part of a lawful installation on a machine the Licensee
+      controls.
+
+  (b) Reverse engineer, decompile, disassemble, or otherwise attempt to
+      derive the source code of the Proprietary Software, except to the
+      extent expressly permitted by applicable law notwithstanding this
+      limitation.
+
+  (c) Remove, alter, or obscure any proprietary notices, labels, license
+      headers, or trademarks in the Proprietary Software.
+
+  (d) Remove or disable the telemetry system except through the provided
+      opt-out mechanism (Settings > Telemetry > Disable, or
+      telemetry_enabled=false in the database).
+
+  (e) Use the Proprietary Software to create a competing product or
+      service that substantially replicates the functionality of
+      Agent Recon™.
+
+  (f) Use the Proprietary Software in any manner that violates applicable
+      law or regulation.
+
+=============================================================================
+5. LLM API KEYS AND THIRD-PARTY SERVICES
+=============================================================================
+
+The Licensee supplies their own API key(s) for LLM providers (Anthropic,
+OpenAI, Google, or any other supported provider). The Licensor does not
+provide LLM API access. All LLM usage costs — for both the observed AI
+coding agent and Agent Recon™'s analysis pipelines — are the sole
+responsibility of the Licensee.
+
+The Licensor is not responsible for the availability, pricing, terms, or
+performance of any third-party LLM provider.
+
+=============================================================================
+6. INTELLECTUAL PROPERTY
+=============================================================================
+
+The Proprietary Software, including all modifications, enhancements, and
+derivative works, remains the exclusive property of PNW Great Loop LLC.
+This Agreement does not transfer any ownership rights to the Licensee.
+
+"Agent Recon" and the Agent Recon™ logo are trademarks of PNW Great Loop
+LLC. The Licensee may not use these marks except to identify their
+authorized use of the software.
+
+=============================================================================
+7. DISCLAIMER OF WARRANTIES
+=============================================================================
+
+THE PROPRIETARY SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+THE LICENSOR DOES NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED,
+ERROR-FREE, OR FREE OF HARMFUL COMPONENTS. THE LICENSOR DOES NOT WARRANT
+THE ACCURACY, COMPLETENESS, OR RELIABILITY OF ANY LLM-GENERATED ANALYSIS,
+INCLUDING BUT NOT LIMITED TO SECURITY CLASSIFICATIONS, INSIGHTS, PROMPT
+QUALITY ASSESSMENTS, OR ENVIRONMENT RECOMMENDATIONS.
+
+=============================================================================
+8. LIMITATION OF LIABILITY
+=============================================================================
+
+IN NO EVENT SHALL PNW GREAT LOOP LLC, ITS OFFICERS, DIRECTORS, EMPLOYEES,
+OR AGENTS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL,
+OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA,
+USE, GOODWILL, OR OTHER INTANGIBLE LOSSES, ARISING OUT OF OR IN CONNECTION
+WITH THE USE OR INABILITY TO USE THE PROPRIETARY SOFTWARE, EVEN IF THE
+LICENSOR HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+THE LICENSOR'S TOTAL AGGREGATE LIABILITY SHALL NOT EXCEED THE AMOUNT PAID
+BY THE LICENSEE FOR THE PROPRIETARY SOFTWARE IN THE TWELVE (12) MONTHS
+PRECEDING THE CLAIM.
+
+=============================================================================
+9. TERMINATION
+=============================================================================
+
+This Agreement is effective until terminated.
+
+  (a) The Licensee may terminate at any time by uninstalling the
+      Proprietary Software and destroying all copies.
+
+  (b) The Licensor may terminate this Agreement if the Licensee breaches
+      any term and fails to cure the breach within thirty (30) days of
+      written notice.
+
+  (c) Upon termination, the Licensee must cease all use of the
+      Proprietary Software and destroy all copies. Sections 4, 6, 7, 8,
+      and 10 survive termination.
+
+  (d) Subscription cancellation reverts the installation to Community
+      tier functionality. No data is deleted upon downgrade.
+
+=============================================================================
+10. GOVERNING LAW
+=============================================================================
+
+This Agreement shall be governed by and construed in accordance with the
+laws of the State of Washington, United States, without regard to its
+conflict of law provisions. Any dispute arising under this Agreement shall
+be resolved in the state or federal courts located in Washington State,
+and the parties consent to the personal jurisdiction of such courts.
+
+=============================================================================
+11. ENTIRE AGREEMENT
+=============================================================================
+
+This Agreement constitutes the entire agreement between the parties
+concerning the Proprietary Software and supersedes all prior agreements,
+understandings, negotiations, and discussions, whether oral or written.
+No amendment to this Agreement shall be effective unless in writing and
+signed by both parties.
+
+=============================================================================
+12. CONTACT
+=============================================================================
+
+PNW Great Loop LLC
+Email: license@agent-recon.net
+Web:   https://agentrecon.dev
+
+Effective Date: March 2026

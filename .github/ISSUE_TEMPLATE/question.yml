@@ -1,0 +1,35 @@
+name: Question
+description: Ask a question about Agent Recon
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: "Before asking, please check the [Troubleshooting Guide](https://www.agent-recon.net/docs/troubleshooting.html) and the in-app Docs modal (? button)."
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: What would you like to know?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What You've Tried
+      description: What documentation or troubleshooting steps have you already checked?
+    validations:
+      required: false
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Installation / Setup
+        - Configuration / Settings
+        - Dashboard Usage
+        - API / Integration
+        - Security Features
+        - Licensing
+        - Other
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting Guide
+    url: https://www.agent-recon.net/docs/troubleshooting.html
+    about: Check the troubleshooting guide before opening an issue
+  - name: Security Vulnerability
+    url: https://github.com/genxcoder1999/agent-recon-community/blob/main/SECURITY.md
+    about: Report security vulnerabilities privately — do NOT open a public issue
+  - name: Billing & License Support
+    url: mailto:support@agent-recon.net
+    about: Email for billing, licensing, or account questions (48-hour response)
