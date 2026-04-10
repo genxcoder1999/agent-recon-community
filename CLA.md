@@ -19,7 +19,7 @@ When you submit your first pull request, the CLA Assistant bot will prompt
 you to sign this agreement electronically. You only need to sign once; the
 signature covers all future contributions.
 
-Alternatively, you may send a signed copy to: cla@agent-recon.net
+Alternatively, you may send a signed copy to: support@agent-recon.net
 
 ---
 
@@ -114,5 +114,5 @@ in any respect.
 ---
 
 **PNW Great Loop LLC**
-Email: cla@agent-recon.net
-Web: https://agentrecon.dev
+Email: support@agent-recon.net
+Web: https://www.agent-recon.net

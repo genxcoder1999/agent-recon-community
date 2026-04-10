@@ -25,7 +25,7 @@ Open a [question](https://github.com/genxcoder1999/agent-recon-community/issues/
 
 ## Code Contributions
 
-If you would like to contribute code to Agent Recon, please email [contribute@agent-recon.net](mailto:contribute@agent-recon.net) to discuss. Code contributions require signing our [Contributor License Agreement](CLA.md).
+If you would like to contribute code to Agent Recon, please email [support@agent-recon.net](mailto:support@agent-recon.net) to discuss. Code contributions require signing our [Contributor License Agreement](CLA.md).
 
 ## Code of Conduct
 
@@ -33,4 +33,4 @@ All participants in the Agent Recon community are expected to follow our [Code o
 
 ---
 
-Questions? Email contribute@agent-recon.net
+Questions? Email support@agent-recon.net

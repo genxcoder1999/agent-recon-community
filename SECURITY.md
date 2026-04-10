@@ -4,7 +4,7 @@
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
-Please report vulnerabilities by email to **security@agent-recon.net**. Include as much detail as
+Please report vulnerabilities by email to **support@agent-recon.net**. Include as much detail as
 possible: affected component, reproduction steps, potential impact, and any suggested fixes.
 
 A PGP key is available upon request for encrypted communication.
@@ -44,7 +44,7 @@ The following vulnerability classes are in scope:
 
 We follow a 90-day coordinated disclosure policy:
 
-1. Reporter sends vulnerability details to security@agent-recon.net.
+1. Reporter sends vulnerability details to support@agent-recon.net.
 2. We acknowledge within 24 hours and triage within 72 hours.
 3. We work on a fix and coordinate a release timeline with the reporter.
 4. After the fix is released (or after 90 days, whichever comes first), the reporter may publicly
