@@ -5,12 +5,67 @@ All notable changes to Agent Recon will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-05-02
+
+### Added
+
+- **Auto-learning security baselines**: the Security tab now observes recurring tool/category/path patterns and surfaces them as candidate allowlist rules in a review panel. Anti-poisoning gates exclude secret/injection/privilege-escalation categories and PII-bearing events; require diversity across sessions, agents, and projects before a candidate appears; and never auto-promote — the user accepts or rejects each one. Reduces manual allowlist curation for typical workflows. (F1)
+- **Per-event tool execution duration**: Claude Code v2.1.119+ PostToolUse hooks now carry a `tool_duration_ms` field that is captured per event and surfaced in the dashboard, enabling latency analysis at the individual tool-call level. (F12.10, schema v3)
+- **Statusline rate-limit widget**: a new header indicator and Environment-tab panel show Claude Pro/Max usage windows (5h, 7d) live, fed by a statusline hook wrapper that POSTs the user's `rate_limits` payload to a dedicated endpoint. Coalesced WebSocket broadcasts and a 5-minute absence timer keep the widget accurate without amplification. (F11.3)
+- **Statusline session-state capture**: `effort.level` (forward-compatible charset) and `thinking.enabled` (strict boolean) now flow through the statusline pipeline alongside rate limits, with HTML-escape and 4 KB body cap for defense-in-depth. (F13.1, F13.2)
+- **OTEL trace correlation**: every event ingested from a Claude Code hook now opportunistically captures the W3C `traceparent` and `tracestate` headers if present, persisting `otel_trace_id` and `otel_span_id` per event for downstream correlation with OTEL backends. (F12.7, schema v2)
+- **Claude Code v2.1.108+ event coverage**: Elicitation/ElicitationResult security classification, PushNotification built-in tool, large-result tagging on PostToolUse with oversized `_meta`, and other event-model deltas. (F12.1–F12.5)
+- **`agent-recon start` / `stop` / `status` CLI commands**: the installer CLI now exposes runtime commands that dispatch to the platform service manager (systemd/launchd/NSSM) when present and otherwise spawn `node server/start.js` directly. `stop` uses graceful HTTP shutdown via `POST /api/shutdown` with WAL checkpoint and buffer flush — critical on Windows where SIGTERM is `TerminateProcess()`. Foreground default + `--detach` flag + state file. (BUG-4 / F7)
+- **YARA-X cross-platform binary auto-heal**: `start.js` detects the platform-specific NAPI-RS prebuilt and auto-fetches the missing one on first start (gated on TTY, npm on PATH, and `node_modules` write permission). Fixes the silent security-tier degradation on cross-platform installs (e.g., `npm install` on WSL skipping the Windows binary). (Issue #89)
+- **In-app docs modal updated**: Reflects F11.3 statusline pipeline, F12 event-model coverage, and `mcp_tool` settings.json shape introduced in Claude Code v2.1.118. (F13.3)
+- **`mcp_tool` hook documentation**: settings.json shape and routing semantics now documented in the architecture reference.
+
+### Changed
+
+- **Schema migrations harden against `user_version` drift**: every migration now checks for the actual presence of columns/tables via `PRAGMA table_info` rather than trusting `user_version` alone, and ALTERs are idempotent. Protects against the rare-but-real case where `user_version` advances without DDL committing (interrupted migration, pragma surviving rollback). v1→v2, v2→v3, and v3→v4 all gated this way.
+- **Database schema bumped to version 4**: adds `events.otel_trace_id` and `events.otel_span_id` (v2), `events.tool_duration_ms` (v3), and the `auto_baseline_patterns` table plus a `source` column on `allowlist_rules` (v4, default `'manual'`). All migrations apply automatically on first start of v1.1.0.
+- **Allowlist rule sources**: rules now carry a `source` field (`manual`, `profile`, `auto-learned`) with priority ordering — auto-learned rules ship at priority 200, profile-seeded at 100, manual at 50 (lower wins).
+
+### Fixed
+
+- **Installer cleanup**: `cli.js` path resolution corrected, mkcert presence is pre-validated before TLS preselection, and WSL TLS gates align with the post-fix mkcert contract. Closes installer issues #85, #86, #87, #92. (PR #93)
+- **`agent-recon stop` survives TLS redirect**: the stop command now tries HTTPS first, falling back to HTTP, so a server bound to TLS no longer 301s a `POST /api/shutdown` into a hung state. (Issue #88)
+- **Statusline wrapper survives TLS redirect** and falls back to the WSL gateway IP when localhost forwarding drops TLS ports.
+- **Installer writes camelCase `statusLine` block** per Claude Code's actual settings.json contract (lowercase variants are silently ignored).
+- **WSL `install --force` verify step no longer spawns a local server** that conflicts with the running Windows server. (Issue #84)
+- **Integration test no longer hits the live Azure telemetry endpoint** during `npm run test:int` runs in CI. (Issue #83)
+- **WorktreeCreate/WorktreeRemove hooks removed from registration**: Claude Code treats these as action hooks (custom VCS worktree creators), and Agent Recon's telemetry-only hooks were breaking worktree isolation. Surgical strip-on-upgrade preserves third-party hooks. (BUG-1)
+- **Update-check error surfacing**: Settings panel and Environment view now display network errors (timeout, HTTP 301, etc.) instead of silently reverting to last-good state. (BUG-3)
+- **`site/version.json` auto-update on release**: the release pipeline now updates `site/version.json` and syncs it to the Pages repo, eliminating stale `latest:` values that broke update notifications. (BUG-2 / CF-10)
+- **Decision-tail cleanup + Fix Now banner button** on the Security tab.
+- **Latent timer leak in rate-limit widget**: `_rlCountdownTimer` setInterval now `.unref()`s, preventing test isolation processes from staying alive between runs.
+
+### Security
+
+- **`server/server.js` auto-heals YARA-X platform binary on first start**, eliminating a silent security degradation when users `npm install` from a different platform than the one they run on. The YARA scanner falls back to a no-op only if the heal fails after a real attempt — never silently.
+- **`/api/statusline` endpoint hardening**: requires localhost `Host` header (defeats DNS-rebind from browser tabs), 4 KB body cap, payload-shape validation, coalesced broadcasts (defends against amplification at high tick rates with multiple dashboard tabs).
+- **Auto-learning baseline anti-poisoning**: hard-exclude on `secret`, `inject`, `priv-escalation`, `prompt-secret`, `prompt-injection` categories; skip events with `pii_types`; per-session occurrence cap; ≥2 distinct agents and ≥2 distinct projects required before promotion. The user (not the system) accepts or rejects every candidate.
+- **Dependency hygiene**: `terser` 5.46.1 → 5.46.2 (dev), transitive `fast-xml-parser` and `hono` updated.
+
+## [1.0.7] - 2026-04-12
+
+### Fixed
+
+- Installer: removed WorktreeCreate/WorktreeRemove hook registrations — Claude Code treats these as action hooks (custom VCS worktree creators), not observation hooks, causing worktree isolation to fail for all Agent Recon users
+- Installer: added EVENTS_DEPRECATED mechanism that surgically strips stale WorktreeCreate/WorktreeRemove hooks from existing settings during upgrade (preserves third-party hooks)
+- Setup scripts: all 4 platform scripts (Windows, WSL, Linux, macOS) updated with same fix and upgrade-path stripping
+
+### Added
+
+- Installer: 3 regression tests for the deprecated-event stripping mechanism
+
 ## [1.0.6] - 2026-04-08
 
 ### Fixed
 
-- Installer: upgrade instructions now say `agent-recon upgrade` instead of `node cli.js upgrade` for global npm installs
-- Service: display names updated for consistency
+- Installer: upgrade instructions now say `agent-recon upgrade` instead of `node cli.js upgrade` for global npm installs (B11)
+- Service: display names reference "Agent Recon" generically instead of "Claude Code" (supports multi-agent future)
+- CI: Docker Fedora test updated from Fedora 39 (Node 20) to Fedora 41 (Node 22+)
 
 ### Added
 
@@ -21,17 +76,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Windows: process monitor spawned visible console window every 2 seconds, creating an infinite loop of flashing windows that persisted after installer exit
-- Windows: background process calls now suppress visible console windows
+- Windows: process monitor spawned visible PowerShell console window every 2 seconds, creating an infinite loop of flashing windows that persisted after installer exit (B10)
+- Windows: added `windowsHide: true` to all child_process calls that spawn PowerShell or background processes (credential store DPAPI, installer env detection, service management, server spawn)
+
+### Added
+
+- Codebase-wide audit test (`windows-hide-audit.test.js`) — prevents future regressions by scanning all source files for bare exec/spawn calls missing `windowsHide: true`
 
 ## [1.0.4] - 2026-04-07
 
 ### Fixed
 
-- Windows: hook commands now use forward slashes — Git Bash no longer mangles backslash paths
-- Installer: directory validation now works correctly with npm-installed packages
-- Global install: data directory resolves to user-writable path, eliminating EACCES on Linux/macOS
+- Windows: hook commands now use forward slashes — Git Bash no longer mangles backslash paths (B7)
+- Installer: directory validation accepts `start.js` (npm esbuild bundle) in addition to `server.js` (B8)
+- Global install: `platform.dataDir()` resolves to user-writable path, eliminating EACCES on Linux/macOS
 - CLI: `--version`/`--help` no longer emit spurious non-TTY warning over SSH
+
+### Added
+
+- Windows smoke test (`test/platforms/smoke-test-windows.ps1`) — 9-check PowerShell equivalent of `smoke-test.sh` (B9)
 
 ## [1.0.3] - 2026-04-06
 
@@ -51,36 +114,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- npm package startup crash on launch
-- Setup scripts now register all 25 hook events (was 13, missing v2.1.x events)
+- npm package shipped unbundled start.js causing MODULE_NOT_FOUND crash on launch
+- Release pipeline: bundle swap now uses npm prepack/postpack lifecycle hooks to prevent timing race
+- CI publish step now uses pre-built tarball instead of re-packing from source
+- Tarball validation checks that bundled start.js is present before release
+- Setup scripts (Linux, macOS, WSL, Windows) now register all 25 Claude Code hook events (was 13, missing v2.1.x events)
 - PowerShell setup script now correctly adds `matcher` property for wildcard hook events
-- Credential store: server crashed on Linux without `secret-tool` (automatic fallback now works)
-- Credential store: file permissions now set correctly for security
-- Credential files renamed from `.dpapi` to `.cred` (consistent cross-platform naming)
-- Improved error messages for credential store initialization
+- Credential store: server crashed on Linux without `secret-tool` (PBKDF2 fallback required env var to store auto-generated master key)
+- Credential store: all file-writing backends now set 0o600 file / 0o700 directory permissions
+- Credential files renamed from `.dpapi` to `.cred` (misleading extension on non-Windows platforms)
+- `getMasterKey()` error message referenced non-existent `--init-keys` flag
 
 ## [1.0.1] - 2026-04-03
 
+### Changed
+
+- Server code bundled into single minified file for IP protection (esbuild)
+- npm tarball reduced from 84 to 44 files
+- Dynamic LLM provider loading replaced with static mapping for bundle compatibility
+
 ### Fixed
 
-- npm publish step added to release workflow (packages now available immediately after release)
+- npm publish step added to release workflow (was missing, caused E404 for users)
+- .npmignore gaps: excluded internal test procedures, hardware analysis, build tools, CLA
 
 ## [1.0.0] - 2026-04-03
 
 ### Added
 
-- Real-time event feed with WebSocket streaming from hook scripts
+- Real-time event feed with WebSocket streaming from Claude Code hook scripts
 - Multi-environment support (Windows, macOS, Linux, WSL, VS Code, tmux)
 - Scrolling waveform timeline canvas with per-session swimlanes
-- Security classification engine
+- Security classification engine (browser-side regex + server-side YARA-X rules)
 - LLM-powered security chain analysis with context-aware risk calibration
 - Token cost tracking with Usage API polling and per-session breakdowns
 - Per-session AI-generated insights and prompt quality coaching
 - Hallucination risk scoring (two-tier: direct evidence + circumstantial signals)
 - Environment recommendations based on 7-day rolling analysis
 - Session history narratives with LLM-generated title and detail summaries
-- Session labels with project-aware naming
-- Multi-provider LLM abstraction
+- Session labels with project-aware naming (<project>:<hex> format)
+- Multi-provider LLM abstraction (Anthropic fully implemented; OpenAI, Google stubs)
 - Per-pipeline provider and model configuration via settings
 - Cross-platform installer CLI (detect, install, upgrade, uninstall)
 - OS-native credential storage (DPAPI, Keychain, libsecret, PBKDF2 fallback)
@@ -90,17 +163,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Privacy-respecting telemetry with opt-out and self-service data deletion
 - OpenTelemetry export (OTLP/HTTP for logs, traces, metrics)
 - Browser-trusted TLS via mkcert (HTTP / mkcert / custom certificate modes)
-- Three-tier licensing (Community, Personal, Professional)
+- Three-tier licensing (Community, Personal, Professional) via Lemonsqueezy
 - Feature gating with upgrade overlays for LLM-powered features
-- Landing page and storefront integration
+- Landing page (agent-recon.net) and storefront integration
+- Azure telemetry backend with admin dashboard and compliance review workflow
 - In-app documentation modal with tabbed sections
-- Comprehensive documentation
+- Comprehensive developer documentation (API reference, architecture, database schema)
+- Cross-platform CI (Ubuntu, Windows, macOS Intel/ARM, Docker matrix)
 - Platform-aware setup scripts and service templates (launchd, systemd, NSSM)
 - Homebrew and Scoop package manager templates
 
 ### Security
 
-- Server-side PII scanning with confidence-scored detection and redaction
-- Rule-based security classification of tool calls and events
-- IP allowlist restricting server connections to local and private networks
-- Webhook signature verification
+- Server-side PII scanning with confidence-scored regex detection and redaction
+- YARA-X rule-based security classification of tool calls and events
+- Gitleaks-compatible secret detection configuration
+- IP allowlist restricting server connections to private network ranges (127.x, 10.x, 172.16-31.x, 192.168.x)
+- HMAC-SHA256 webhook signature verification for Lemonsqueezy events
+- Azure deployment with managed identity, Key Vault, VNet, and firewall hardening
+
