@@ -6,12 +6,30 @@ Real-time observability dashboard for AI coding agents.
 
 ## Install
 
+**npm** (all platforms):
+
 ```bash
 npm install -g agent-recon
 agent-recon install
 ```
 
-See the [Quick Start Guide](https://www.agent-recon.net/docs/quick-start.html) for detailed setup instructions.
+**Homebrew** (macOS / Linux):
+
+```bash
+brew tap genxcoder1999/agent-recon
+brew install agent-recon
+agent-recon install
+```
+
+**Scoop** (Windows):
+
+```bash
+scoop bucket add agent-recon https://github.com/genxcoder1999/scoop-agent-recon
+scoop install agent-recon
+agent-recon install
+```
+
+Homebrew and Scoop install Node.js for you. See the [Quick Start Guide](https://www.agent-recon.net/docs/quick-start.html) for detailed setup instructions.
 
 ## Links
 
