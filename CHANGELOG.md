@@ -5,6 +5,41 @@ All notable changes to Agent Recon will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-07-09
+
+### Added
+
+- **Multi-tool support — Cursor & GitHub Copilot CLI**: Agent Recon now observes sessions from Cursor and GitHub Copilot CLI alongside Claude Code. Per-agent hook forwarders tag each event with its source agent and hand off to a detached background worker, so even a blocking pre-tool hook returns to the host agent in milliseconds. Server-side agent mappers (`server/agents/cursor.js`, `server/agents/copilot-cli.js`) rewrite each agent's event and tool names into the canonical vocabulary, so security classification, PII scanning, and auto-baseline work identically for every agent. The installer detects Cursor (`~/.cursor/`) and Copilot CLI (`~/.copilot/`) and registers their hooks; the dashboard shows a clickable source-agent badge that filters the feed.
+- **Multi-mode billing-aware cost tracking**: token cost is now honest per billing mode. Real per-token dollars are shown only for direct Anthropic API keys; Bedrock/Vertex show an approximate (region-dependent list price); Claude Pro/Max/Team subscriptions show tokens only (the flat subscription fee makes a per-token dollar figure fictional). The billing mode is detected per session from the hook auth signal, falling back to an account-level setting. Cost-savings advice denominated in dollars is suppressed in the non-API modes. (Database schema v6.)
+- **Context observability for live sessions**: a new bar under each session swimlane infers what Claude is currently operating from — the facts, constraints, source files, and assumptions — by reading the event stream with a Haiku-class model, with per-item provenance (new / changed / stable) computed deterministically. A companion context-window fill gauge shows how full each session's context window is, fed from the statusline. (Licensed tier; database schema v5.)
+- **Sub-agent observability graph**: spawned sub-agents are now tracked as first-class rows — parent/session linkage, prompt, result, timing, and token counts — surfacing the delegation graph for a session. (Database schema v7.)
+- **Plain-English event cards**: the Sessions feed now renders each event as a human-readable summary with per-session model and harness badges, and a unified "Details" disclosure for the raw payload — readable by non-technical users, with full detail one click away.
+- **Homebrew and Scoop packaging**: Agent Recon can now be installed via `brew install` (macOS/Linux) and `scoop install` (Windows), each of which pulls in Node.js automatically. Published from the release workflow alongside the npm package.
+
+### Changed
+
+- **Current-model pricing, single-sourced**: the pricing table now seeds current Claude models (including Opus 4.8 and Fable 5) and prices `claude-sonnet-5` explicitly rather than falling back to a generic Sonnet rate. The frontend reads pricing from a single server endpoint instead of a hard-coded table.
+- **npm publish via OIDC Trusted Publishing**: releases now publish to npm using short-lived OIDC credentials configured per-package on npmjs.com, and the long-lived `NPM_TOKEN` secret has been removed (part of the industry-wide response to the May 2026 npm token compromise).
+- **Tool-neutral hook install directory**: forwarder scripts now install to `~/.agent-recon/hooks/` (previously `~/.claude/hooks/`, which confused non-Claude users); pre-existing installs are migrated automatically.
+- **Event normalization runs before dedup**: the `/event` ingest path now normalizes an event via its agent mapper before the dedup fingerprint and synthetic-session guard, so non-Claude agents (whose raw payloads use different field names) dedup correctly.
+- **Installation manifest schema v3**: adds an `agents` block recording per-agent (Cursor / Copilot CLI) hook installs. v2 manifests are still read without error.
+- **Removed the header environment-status chip** in favor of the richer Environment tab.
+
+### Fixed
+
+- **Retention could delete un-archived data**: the archiver is now the single deletion authority and always archives (encrypted) before deleting, with a minimum-retention floor and an audit log, closing a race that could remove events before they were archived.
+- **PII could persist past the scan window**: machine-output fields (tool results, agent prompts/results) longer than the scan cap are now truncated at rest, and the redactor now removes every PII type the detectors flag (bare SSN/PAN, passport, driver's license, US-format date of birth, personal name, short IBAN) instead of a narrower subset (CWE-212). Multi-tool mapper fields outside the redaction allowlist are also scrubbed at store time.
+- **GitHub Copilot CLI hooks on Windows**: the installer now emits the schema's dedicated PowerShell hook field, quotes the node and script paths, and the forwarder strips a UTF-8 byte-order mark from hook stdin — three fixes that together let Copilot CLI (and Cursor) deliver events reliably on Windows.
+- **Newer Anthropic models rejecting sampling params**: the LLM client drops the `temperature` parameter and retries when a model returns a 400 for an unsupported sampling parameter.
+- **Nav quota widget** now stays on screen (marked stale) when Claude Code goes idle instead of disappearing, and the statusline pipeline preserves each sub-object on merge.
+- **Update-check failures are now persisted** and surfaced, and the admin dashboard gained per-install search and correct UTC timestamps.
+
+### Security
+
+- **Comprehensive security remediation (36 findings, AR-SEC-001..036)**: strict network bind selection so the server never binds the physical NIC (a physically separate machine gets connection-refused); credential storage now fails closed and refuses to start on an insecure posture unless explicitly opted out; a WebSocket Origin allowlist (anti-CSWSH); a fail-closed `files[]` publish allowlist protecting against accidental file leakage in the npm tarball; and settings master-key rotation.
+- **Admin telemetry endpoints hardened**: all `mgmt-*` reader endpoints and `compliance-review` now require AAD authentication (they were world-readable and had been exposing customer data); the admin dashboard reaches them via a silently-acquired AAD bearer token. The email MCP endpoints likewise moved from a static function key to AAD bearer auth.
+- **Pre-release fixes**: `GET /api/settings` is loopback-gated to stop cleartext secret disclosure; a stored XSS in the admin dashboard via a client-controlled `X-Forwarded-For` header is closed by validating the source IP; and approval-gated `PermissionRequest` events are now security-classified identically to `PreToolUse` (so a `curl | sh` sitting at an approval prompt is classified, not rendered as a benign notification).
+
 ## [1.1.0] - 2026-05-02
 
 ### Added
