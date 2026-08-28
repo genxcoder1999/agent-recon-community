@@ -5,6 +5,46 @@ All notable changes to Agent Recon will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.2.1] - 2026-08-27
+
+A security-hardening release. Every item from the security backlog carried forward from the v1.2.0 review is closed, along with several issues found during the work that were not on that list. There are no new features.
+
+**Upgrade note.** Two behaviour changes are worth knowing before you update:
+
+- The dashboard must now be opened at `localhost` or by IP address. Reaching it by machine name (NetBIOS, `.local`, or a hosts-file alias) returns 403. This is what closes the DNS-rebinding hole described below; addresses the server actually binds — including a WSL or Hyper-V gateway IP — continue to work.
+- Your licence key and OpenTelemetry custom headers are now encrypted at rest, migrated automatically on first start. This is one-way: downgrading below 1.2.1 after upgrading would leave those two settings unreadable.
+
+### Security
+
+- **Closed a DNS-rebinding hole affecting most of the dashboard.** A web page you visited could point its own domain name at your machine and reach the local API — reading your event history, deleting it, or changing allowlist rules — because the connection genuinely terminates on an address the server owns, so neither the IP allowlist nor the network-bind boundary can tell it apart from the real dashboard. The `Host` header is now checked against the loopback names plus the addresses the server actually bound. Event ingestion is deliberately exempt so hook forwarding can never fail silently.
+- **Two secrets were stored unencrypted on disk.** Your licence key and the OpenTelemetry custom headers (which routinely carry a bearer token) are now encrypted at rest. They remain readable through the settings screen, so copying your licence key and editing your collector headers work exactly as before.
+- **Fixed a denial-of-service in personal-information scanning.** A crafted event could make the email-detection pattern backtrack catastrophically and freeze event ingestion for tens of seconds — indefinitely at the maximum request size. The pattern is now bounded, and both detection and redaction run under a hard work budget.
+- **Personal information beyond the scan limit is now detected.** Long prompts and file edits were only scanned up to a cap, so anything past it was never detected and therefore never redacted. Input fields are now scanned in full, in overlapping windows, within that budget.
+- **Security evidence no longer stores secret values.** Matched text shown in the security view had been persisting real credential bytes; credential-shaped content is now masked while the evidence stays readable for triage.
+- **Closed a cross-site-scripting class in the dashboard.** Seventeen places interpolated data directly into inline click handlers, where HTML escaping does not protect a JavaScript string context. All of them now use event listeners and data attributes, and a test blocks reintroduction.
+- **Two endpoints were reachable too easily.** The provider-connection test (which reveals whether an API key is configured and spends it on an outbound call) was ungated entirely, and hook installation (which writes to your home directory) checked only the `Host` header. Both now require a genuine same-machine caller.
+- **Outbound endpoint settings can no longer be pointed at cloud metadata services.** Validating the URL when it is saved cannot prevent this, because a hostname can resolve differently later; the address is now checked at connection time. Local and private-network collectors are unaffected and still supported.
+- **Azure telemetry no longer trusts a spoofable client-IP header.** Rate limiting and install attribution used the leftmost `X-Forwarded-For` value, which a caller supplies — making both limiters bypassable by rotating it, and growing their tracking maps without bound.
+- **Hardened the release pipeline.** A crafted release tag could inject shell commands into the packaging workflow; the privileged release action floated on a mutable tag and is now pinned to an exact commit; and the installer's service-control commands no longer build shell strings from file paths.
+- **The archive encryption key can no longer be written to disk in the clear.** A fallback path minted a fresh key and saved it unencrypted, bypassing the startup check that refuses to run without a real keystore. Migration from the legacy key file now also removes that file, but only after confirming the key reads back correctly.
+- **Fixed a command-injection path in Windows credential storage.** The stored credential blob was interpolated into a PowerShell script; it is now passed as data and validated.
+- **Corrected a stale native-library pin.** Linux — the primary server platform — was loading a three-minor-old build of the security scanner because one manifest disagreed with the others. A test now enforces that they match.
+
+### Fixed
+
+- **The dashboard works over IPv6 loopback.** Opening it at `[::1]` returned 403 because the address was parsed as though it were a `host:port` pair.
+- **Forged model names no longer produce a broken cost figure.** A model name matching a built-in JavaScript property yielded `NaN` instead of falling back to default pricing.
+- **Automatic allowlist learning no longer considers data-exfiltration patterns.** Repeated activity in that category could previously be promoted to an allowlist rule.
+
+### Changed
+
+- **Installs now work under npm 12.** npm 12 stopped running dependency install scripts by default, which prevented the native database library from building — leaving a fresh install unable to start, with a misleading "rebuilt successfully" message. The required trust grant now ships with the package.
+- **Dependencies updated**, clearing eleven advisories, including the embedded database library (major version), the installer's prompt library (major version), and the build toolchain. `npm audit` reports no known vulnerabilities.
+- **Dependency monitoring widened** to every manifest in the repository plus GitHub Actions, which previously went unwatched — the reason the mutable release-action tag went unnoticed. Update notifications are also labelled honestly now, so a security label means a security fix.
+
+
 ## [1.2.0] - 2026-07-09
 
 ### Added
