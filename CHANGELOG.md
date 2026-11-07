@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-11-07
+
+A security release. It clears every open dependency advisory and closes the remaining low-severity findings from the v1.2.0 security review. There are no new features.
+
+**Upgrade note.** Two small behaviour changes:
+
+- The settings screen and the token debug view no longer show the first characters of stored API keys. They only say whether a key is configured.
+- Licence tiers now come from a built-in list of product variants. An unrecognised variant gets the free tier instead of a paid one.
+
+### Security
+
+- **Dependencies updated, clearing all 30 open advisories**, including one critical and thirteen high-severity issues in the web server stack and the support-email tooling. `npm audit` reports no known vulnerabilities in any part of the project.
+- **Session labelling no longer runs `git` in an arbitrary folder.** The working directory reported by an event is now used only if it is an existing absolute directory, and `git` is run without a shell.
+- **Less data reaches the external security model.** GitHub-related tool results are now redacted for personal information before they are included in an analysis prompt.
+- **Security analysis spending is bounded.** A global cap limits how many security-model calls can run in a window (default 100 per 10 minutes, configurable), and per-session buffers have fixed upper limits.
+- **Update notices only link to `https://` addresses.** Values from the remote version file are type-checked, and the changelog link is ignored if it is not a secure web address.
+- **Very large inputs can no longer stall scanning.** Pattern scanning works on a bounded slice of each field (keeping both the start and the end), and huge fields are trimmed in the live view only. Stored events are unchanged.
+- **The database is created with owner-only permissions** on macOS and Linux.
+- **The YARA self-repair step validates the version it installs** before running npm.
+- **The installer now quotes the hook command.** Paths containing spaces, such as the default Windows Node.js location, were written unquoted on one install path. Uninstall now removes every form of Agent Recon hook, old or new, and leaves other tools' hooks alone.
+- **Better detection of privilege changes and inline code.** The security classifier now recognises symbolic setuid/setgid and world-writable `chmod` modes, plus an additional quoting style for inline interpreter code.
+- **Telemetry ingestion is rate-limited and strictly validated** on the server side.
+
+### Fixed
+
+- **Uninstall without a manifest now finds a quoted hook command.** It previously could not work out the hook script's path, so the script was left behind.
+
 ## [1.2.1] - 2026-08-27
 
 A security-hardening release. Every item from the security backlog carried forward from the v1.2.0 review is closed, along with several issues found during the work that were not on that list. There are no new features.
