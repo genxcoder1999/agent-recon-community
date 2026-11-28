@@ -7,6 +7,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-28
+
+### Added
+
+- **New 🎓 Learn tab — get better at working with AI coding tools.** Learn replaces the Environment tab
+  and teaches *you*, the person at the keyboard, using what Agent Recon sees on your own machine:
+  - **Skill Map** — eight skill areas (such as prompting, planning, review, debugging, security and cost),
+    each showing what your own activity suggests, how sure that estimate is and why. Only the decisions
+    *you* make count — what your agent does on your behalf never moves a score. You can add your own view.
+  - **Lessons** — 42 short plain-English lessons picked for your level, each with a quick check
+    question, and spaced reviews that come back later so they stick.
+  - **A welcome tour and "What just happened?"** explanations of recent activity for newcomers, plus a
+    glossary of common terms.
+  - **Advanced challenges** with hints for experienced users.
+  - **AI coaching (Personal / Professional licence)** — personal written coaching, prompt-rewrite
+    drills using your own flagged prompts, and a chat to discuss any estimate. Uses your own API key.
+  The Skill Map, lessons, tour and challenges are free for everyone. Scores are computed on your
+  computer; see the privacy policy for what the paid AI features send to your AI provider.
+- **Reset my Learn data.** A new button at the bottom of the Learn tab deletes everything Learn keeps
+  about you — setup answers, learning stages, quiz results, lesson progress, teaching-moment history and
+  saved AI coaching. Your session history stays, so the Skill Map is rebuilt from your activity.
+- **Clearer privacy policy.** The privacy policy (and the in-app Privacy tab) now explains which paid AI
+  features send masked excerpts of your sessions to your AI provider using your own API key, that this
+  masking can miss things, and what Learn stores on your machine. The EULA now lists Learn as free and
+  Learn AI coaching, practice drills and coach chat as paid features.
+- **Learn adapts to where you're starting from.** The first time you open the dashboard, Learn asks
+  two quick questions — how much you've programmed and how you use AI coding tools (plus an optional
+  security question) — and gives each skill area a *learning stage*: Getting started, Building basics,
+  Building habits, Confident, or Leading. Lessons and AI coaching follow your stage; what Agent Recon
+  has seen in your activity is shown beside it and can raise a stage, never lower it. Adjust any area
+  yourself, re-assess any time, and Learn checks in every 90 days. Your answers stay on your computer.
+- **"Worth knowing" moments and a confidence check.** If you're just getting started with security,
+  Learn explains notable things your agent did — reading a `.env` file, running a downloaded script,
+  asking for admin rights — in plain words, never as a mark against you. At most one per session and a
+  few a day, each topic fades after three showings, and "I know this" turns it off. After ten quiz
+  answers Learn also shows how often "I'm sure" turned out right.
+- **18 new Learn lessons for every stage.** "Basics" for people who have never coded (the terminal,
+  reading errors, git as an undo button, what a secret is, what approving a prompt means, what tokens
+  are), review drills that show a short change an agent made for you to inspect (a weakened test, a
+  swallowed error, unrequested extra edits), lessons on agent-specific risks (instructions hidden in
+  fetched content, choosing how much to auto-approve), and "Reference" cards for people who set agents
+  up for others (allow rules, project instruction files, hooks that fail safely, vetting connected tools).
+- **An optional placement check and "how sure are you?" ratings.** Eight short everyday scenarios — one
+  per skill area — fine-tune your starting point, and lesson quizzes can take a confidence rating too.
+  Confident wrong answers count most, guesses least; your stage moves at most one step either way.
+
+### Changed
+
+- **Node.js requirement is now 22.22.2+ (or 24.15+).** Agent Recon's stated requirement is now
+  `^22.22.2 || ^24.15.0 || >=26.0.0`, matching what its dependencies need (the installer's prompt
+  library dropped older Node 22 releases). The installer still refuses to run below Node 22, and on an
+  older Node 22 / 24 — or the short-lived Node 23 / 25 lines — it shows an "update Node" warning and
+  carries on. npm may also print an `EBADENGINE` warning on those versions; updating Node clears both.
+- **Dependency updates.** The built-in YARA-X security scanner moves to 0.12 (newer engine, no rule
+  changes), plus better-sqlite3 13.1.1, ws 8.23 and the installer's prompt library 8.8.
+- **The Environment tab is retired; its content moved to where it belongs.**
+  - **Insights → Overview** — usage stats, activity heatmap, top tools and model mix, filterable by
+    Claude Code, Cursor or GitHub Copilot CLI, plus your Claude Code plan limits. Free on every
+    tier: it is computed on your machine with no AI call.
+  - **Settings → Agent Recon configuration suggestions** — at most four, only changes with material
+    value, each with its tradeoff (model changes only when they would save at least half and $5 a
+    month). Settings also shows what Agent Recon's own AI analysis costs, and the update card.
+  - **Learn → Your workstation & AI tooling** — your hardware and tools, plus tips for your AI coding
+    tools and for projects that depend on hardware or tooling performance; each names the tool it
+    applies to. Advice only — it never changes your Skill Map.
+  - `GET /api/environment` now redirects to `/api/advice`; the other `/api/environment/*` routes
+    return 410.
+- **Learn keeps suggesting lessons for every skill area.** Debugging, Review, Security and Cost
+  lessons (including "Keep secrets out of prompts") no longer disappear once another area is scored.
+- **Learn's Skill Map now reflects only what you do.** What your agent or its sub-agents do on their
+  own (tool choice, retries, test runs, risky commands, token use) is no longer scored; it stays
+  visible in Sessions and Security. The "Review discipline" meter, which counted the agent's test
+  runs, is removed.
+
 ## [1.2.2] - 2026-11-07
 
 A security release. It clears every open dependency advisory and closes the remaining low-severity findings from the v1.2.0 security review. There are no new features.
@@ -283,4 +357,3 @@ A security-hardening release. Every item from the security backlog carried forwa
 - IP allowlist restricting server connections to private network ranges (127.x, 10.x, 172.16-31.x, 192.168.x)
 - HMAC-SHA256 webhook signature verification for Lemonsqueezy events
 - Azure deployment with managed identity, Key Vault, VNet, and firewall hardening
-
